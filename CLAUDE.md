@@ -126,7 +126,7 @@ gippity:
     ignored_users: []
 llm:
     provider: "openai"
-    model: "gpt-4.1-mini"
+    model: "gpt-6-luna"
     vision_model: ""
     personality: ""
     personality_preset: ""

@@ -66,8 +66,8 @@ gippity:
         # stoll_quote, current_game_status, tv_program, holidays.
         allowed: []
         # Sent only on requests that carry tools; cleared for the final
-        # tool-free answer. Empty omits the field. Some providers forbid tools
-        # together with reasoning and require "none" here.
+        # tool-free answer. Empty omits the field. OpenAI gpt-6-luna requires
+        # "none" for tool calling on Chat Completions.
         reasoning_effort: ""
 soundboard:
     # Optional. Max sounds queued per guild before new requests are dropped;
@@ -94,9 +94,9 @@ leetoclock:
         wat: ""
 llm:
     # Optional provider and model settings. Provider defaults to openai and its
-    # model defaults to gpt-4.1-mini. OpenRouter requires an explicit model.
+    # model defaults to gpt-6-luna. OpenRouter requires an explicit model.
     provider: "openai" # openai or openrouter
-    model: "gpt-4.1-mini"
+    model: "gpt-6-luna"
     # Optional separate model for image descriptions; defaults to model.
     vision_model: ""
     # Optional. Caps one completion: the shared client calls, the gippity answer

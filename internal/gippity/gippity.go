@@ -16,6 +16,7 @@ import (
 	"github.com/toksikk/gidbig/internal/util"
 
 	openai "github.com/openai/openai-go/v3"
+	"github.com/openai/openai-go/v3/shared"
 )
 
 func (m *Module) isLimitedUser(mc *discordgo.MessageCreate) bool {
@@ -156,6 +157,9 @@ func (m *Module) classifyShouldRespond(ctx context.Context, mc *discordgo.Messag
 		model = m.llmClient.Model()
 	}
 
+	// GPT-6 Luna reasons by default, which rejects temperature and would spend
+	// the classifier's tiny token budget before answering. Disable reasoning so
+	// the YES/NO decision stays deterministic and cheap.
 	completion, err := m.chatCompletionFunc(ctx, openai.ChatCompletionNewParams{
 		Messages: []openai.ChatCompletionMessageParamUnion{
 			openai.SystemMessage(classifierSystemPrompt(m.classifierBotNames())),
@@ -163,7 +167,7 @@ func (m *Module) classifyShouldRespond(ctx context.Context, mc *discordgo.Messag
 		},
 		Model:               model,
 		N:                   openai.Int(1),
-		Temperature:         openai.Float(0),
+		ReasoningEffort:     shared.ReasoningEffortNone,
 		MaxCompletionTokens: openai.Int(classifierMaxTokens),
 	})
 	if err != nil {
