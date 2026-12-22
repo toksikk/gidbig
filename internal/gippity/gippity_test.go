@@ -14,6 +14,7 @@ import (
 
 	"github.com/bwmarrin/discordgo"
 	openai "github.com/openai/openai-go/v3"
+	"github.com/openai/openai-go/v3/shared"
 	"github.com/toksikk/gidbig/internal/llm"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -1353,8 +1354,11 @@ func TestClassifyShouldRespond_UsesDeterministicClassifierParams(t *testing.T) {
 	if gotParams.Model != "classifier-model-x" {
 		t.Errorf("model = %q, want classifier-model-x", gotParams.Model)
 	}
-	if !gotParams.Temperature.Valid() || gotParams.Temperature.Value != 0 {
-		t.Errorf("temperature = %+v, want 0", gotParams.Temperature)
+	if gotParams.ReasoningEffort != shared.ReasoningEffortNone {
+		t.Errorf("reasoning_effort = %q, want %q", gotParams.ReasoningEffort, shared.ReasoningEffortNone)
+	}
+	if gotParams.Temperature.Valid() {
+		t.Errorf("temperature = %+v, want unset", gotParams.Temperature)
 	}
 	if gotParams.MaxCompletionTokens.Value != classifierMaxTokens {
 		t.Errorf("max_completion_tokens = %d, want %d", gotParams.MaxCompletionTokens.Value, classifierMaxTokens)
