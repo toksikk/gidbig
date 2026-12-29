@@ -63,6 +63,7 @@ type Module struct {
 	// replyInThread mirrors gippity.reply_in_thread: when true, answers go into
 	// a thread started on the mentioning message instead of the channel.
 	replyInThread bool
+	memoryEnabled bool
 
 	// respondToAllMessages mirrors gippity.respond_to_all_messages: when true,
 	// non-mention messages from opted-in users are classified and may be
@@ -161,6 +162,7 @@ func (m *Module) Init(d bot.Deps) error {
 	}
 	if d.Config != nil {
 		m.replyInThread = d.Config.Gippity.ReplyInThread
+		m.memoryEnabled = d.Config.Gippity.MemoryEnabled
 		m.respondToAllMessages = d.Config.Gippity.RespondToAllMessages
 		m.classifierModel = d.Config.Gippity.ClassifierModel
 		m.classifierNames = d.Config.Gippity.ClassifierNames
@@ -241,6 +243,7 @@ func (m *Module) Commands() []*discordgo.ApplicationCommand {
 						},
 					},
 				},
+				memoryCommand(),
 				{
 					Type:        discordgo.ApplicationCommandOptionSubCommand,
 					Name:        "nonmention",
@@ -303,8 +306,8 @@ func (m *Module) idToNameCacheResetLoop(ctx context.Context) {
 	}
 }
 
-// rateCounterPruneLoop drops stale per-user rate counters every hour, so the
-// counter maps do not grow with every user ever seen.
+// rateCounterPruneLoop sweeps stale counters and expired memory references
+// hourly. Recall checks expiry independently of the sweep.
 func (m *Module) rateCounterPruneLoop(ctx context.Context) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
@@ -314,6 +317,7 @@ func (m *Module) rateCounterPruneLoop(ctx context.Context) {
 			return
 		case <-ticker.C:
 			m.pruneCounters(time.Now())
+			m.pruneMemories()
 		}
 	}
 }

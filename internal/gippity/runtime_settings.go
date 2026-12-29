@@ -75,6 +75,13 @@ func (m *Module) replyInThreadNow() bool {
 	return m.replyInThread
 }
 
+func (m *Module) memoryEnabledNow() bool {
+	if m.settings != nil {
+		return m.settings.Bool(settings.KeyGippityMemoryEnabled)
+	}
+	return m.memoryEnabled
+}
+
 func (m *Module) respondToAllMessagesNow() bool {
 	if m.settings != nil {
 		return m.settings.Bool(settings.KeyGippityRespondToAllMessages)

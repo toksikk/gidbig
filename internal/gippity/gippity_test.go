@@ -37,11 +37,18 @@ func queryRow(t *testing.T, db *gorm.DB, query string, args ...any) *sql.Row {
 func setupGippityTest(t *testing.T) (*Module, *discordgo.Session) {
 	t.Helper()
 
-	testDB, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "gippity.db")), &gorm.Config{})
+	return setupGippityTestAt(t, filepath.Join(t.TempDir(), "gippity.db"))
+}
+
+func setupGippityTestAt(t *testing.T, file string) (*Module, *discordgo.Session) {
+	t.Helper()
+	testDB, err := gorm.Open(sqlite.Open(file), &gorm.Config{})
 	if err != nil {
 		t.Fatalf("open test database: %v", err)
 	}
-	if err := testDB.AutoMigrate(&ChatMessage{}, &UserPrivacy{}, &UserConsent{}, &ChatAttachment{}, &ChatHistoryEdit{}); err != nil {
+	m := New()
+	m.db = testDB
+	if err := m.migrateDB(); err != nil {
 		t.Fatalf("migrate test database: %v", err)
 	}
 
@@ -51,14 +58,12 @@ func setupGippityTest(t *testing.T) (*Module, *discordgo.Session) {
 	}
 	session.State.User = &discordgo.User{ID: "bot-user"}
 
-	m := New()
 	t.Setenv("OPENAI_API_KEY", "test-key")
 	llmClient, err := llm.New(llm.Options{})
 	if err != nil {
 		t.Fatalf("llm.New: %v", err)
 	}
 	m.llmClient = llmClient
-	m.db = testDB
 	m.session = session
 	m.allowedGuildIDs = map[string]bool{"allowed-guild": true}
 	m.ignoredUserIDs = map[string]bool{}

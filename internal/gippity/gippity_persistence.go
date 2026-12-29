@@ -109,7 +109,7 @@ func (m *Module) openDB(d bot.Deps) error {
 
 // migrateDB creates or updates the gippity tables in the shared database.
 func (m *Module) migrateDB() error {
-	return m.db.AutoMigrate(&ChatMessage{}, &UserPrivacy{}, &UserConsent{}, &ChatAttachment{}, &ChatHistoryEdit{})
+	return m.db.AutoMigrate(&ChatMessage{}, &UserPrivacy{}, &UserConsent{}, &ChatAttachment{}, &ChatHistoryEdit{}, &memoryRef{})
 }
 
 func (m *Module) addMessageToDatabase(mc *discordgo.MessageCreate, isBotMention bool) {
@@ -380,10 +380,7 @@ func (m *Module) getUserPrivacy(userID string) bool {
 // setUserPrivacy stores or updates the privacy preference for a user.
 func (m *Module) setUserPrivacy(userID string, enabled bool) error {
 	privacy := UserPrivacy{UserID: userID, PrivacyEnabled: enabled}
-	return m.db.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "user_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{"privacy_enabled"}),
-	}).Create(&privacy).Error
+	return m.savePreference(userID, &privacy, enabled)
 }
 
 // getUserConsent returns false (no non-mention responses) by default; only an
@@ -404,8 +401,21 @@ func (m *Module) getUserConsent(userID string) bool {
 // setUserConsent stores or updates the non-mention opt-in for a user.
 func (m *Module) setUserConsent(userID string, enabled bool) error {
 	consent := UserConsent{UserID: userID, NonMentionEnabled: enabled}
-	return m.db.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "user_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{"non_mention_enabled"}),
-	}).Create(&consent).Error
+	return m.savePreference(userID, &consent, !enabled)
+}
+
+// Preferences are global. Revocation must forget the author's references in
+// every guild atomically, even when memory is disabled.
+func (m *Module) savePreference(userID string, pref any, revoke bool) error {
+	m.dbMu.Lock()
+	defer m.dbMu.Unlock()
+	return m.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(pref).Error; err != nil {
+			return err
+		}
+		if revoke {
+			return tx.Where("user_id = ?", userID).Delete(&memoryRef{}).Error
+		}
+		return nil
+	})
 }
