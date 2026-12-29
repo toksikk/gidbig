@@ -34,6 +34,9 @@ gippity:
     # Requires the Create Public Threads permission in the channel; if the
     # thread cannot be created the answer falls back to the channel.
     reply_in_thread: false
+    # Allow explicit /gippity memory references to an author’s own messages.
+    # Requires privacy off and nonmention on. See docs/modules/gippity.md.
+    memory_enabled: false
     # Optional. When true, the bot may also answer messages that do not mention
     # it: a classifier decides per message. Off by default (mention-only).
     # Each user must additionally opt in with /gippity nonmention set:on.
@@ -194,6 +197,7 @@ dev_mode: true
 #
 #   gippity.rate_limit_messages_per_hour   gippity.tools.enabled
 #   gippity.reply_in_thread                gippity.tools.max_iterations
+#   gippity.memory_enabled
 #   gippity.respond_to_all_messages        gippity.tools.allowed
 #   gippity.classifier_model               gippity.tools.reasoning_effort
 #   gippity.classifier_names               soundboard.queue_max_depth

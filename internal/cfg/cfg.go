@@ -152,6 +152,8 @@ type Config struct {
 		// ReplyInThread answers mentions inside a public thread started on the
 		// mentioning message instead of writing into the channel itself.
 		ReplyInThread bool `yaml:"reply_in_thread,omitempty"`
+		// MemoryEnabled allows users to save references to their own messages.
+		MemoryEnabled bool `yaml:"memory_enabled,omitempty"`
 		// RespondToAllMessages lets the classifier decide whether to answer
 		// messages that do not mention the bot. Default false keeps the
 		// mention-only behaviour.

@@ -52,6 +52,7 @@ const (
 const (
 	KeyGippityRateLimitMessagesPerHour = "gippity.rate_limit_messages_per_hour"
 	KeyGippityReplyInThread            = "gippity.reply_in_thread"
+	KeyGippityMemoryEnabled            = "gippity.memory_enabled"
 	KeyGippityRespondToAllMessages     = "gippity.respond_to_all_messages"
 	KeyGippityClassifierModel          = "gippity.classifier_model"
 	KeyGippityClassifierNames          = "gippity.classifier_names"
@@ -138,6 +139,13 @@ var registry = append([]Key{
 		Hot:     true,
 		Extract: extractBool(func(c *cfg.Config) *bool { return &c.Gippity.ReplyInThread }),
 		Apply:   applyBool(func(c *cfg.Config) *bool { return &c.Gippity.ReplyInThread }),
+	},
+	{
+		Name:    KeyGippityMemoryEnabled,
+		Kind:    KindBool,
+		Hot:     true,
+		Extract: extractBool(func(c *cfg.Config) *bool { return &c.Gippity.MemoryEnabled }),
+		Apply:   applyBool(func(c *cfg.Config) *bool { return &c.Gippity.MemoryEnabled }),
 	},
 	{
 		Name:    KeyGippityRespondToAllMessages,
